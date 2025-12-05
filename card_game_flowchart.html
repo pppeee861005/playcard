@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>撲克牌遊戲 - 模組流程圖</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: 'Microsoft JhengHei', '微軟正黑體', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+        .section {
+            margin-bottom: 50px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+        .section h2 {
+            color: #333;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+        .mermaid {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .description {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            line-height: 1.8;
+        }
+        .description h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .description ul {
+            margin: 10px 0;
+            padding-left: 25px;
+        }
+        .description li {
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🃏 撲克牌遊戲模組流程圖</h1>
+        <p class="subtitle">物件導向程式設計 - 類別關係與遊戲流程視覺化</p>
+
+        <!-- 類別關係圖 -->
+        <div class="section">
+            <h2>📦 類別關係圖（Class Diagram）</h2>
+            <div class="mermaid">
+classDiagram
+    class Card {
+        +int suit
+        +int rank
+        +list suit_names
+        +list rank_names
+        +__init__(suit, rank)
+        +__str__() str
+        +__lt__(other) bool
+    }
+    
+    class Deck {
+        +list cards
+        +__init__()
+        +__str__() str
+        +add_card(card)
+        +remove_card(card)
+        +pop_card(i) Card
+        +shuffle()
+        +move_cards(hand, num)
+        +cards_size() int
+    }
+    
+    class Hand {
+        +str label
+        +__init__(label)
+    }
+    
+    Deck "1" *-- "*" Card : contains
+    Hand --|> Deck : inherits
+            </div>
+            <div class="description">
+                <h3>類別說明：</h3>
+                <ul>
+                    <li><strong>Card（卡牌類別）</strong>：代表一張撲克牌，包含花色（suit）和數字（rank）屬性</li>
+                    <li><strong>Deck（牌組類別）</strong>：代表一副完整的52張牌，包含洗牌、發牌等方法</li>
+                    <li><strong>Hand（手牌類別）</strong>：繼承自 Deck，代表玩家的手牌，額外包含玩家名稱標籤</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 遊戲流程圖 -->
+        <div class="section">
+            <h2>🎮 遊戲流程圖（Game Flow）</h2>
+            <div class="mermaid">
+flowchart TD
+    Start([遊戲開始]) --> Input1[輸入玩家1名字]
+    Input1 --> Input2[輸入玩家2名字]
+    Input2 --> Init[建立牌組 Deck<br/>洗牌 shuffle]
+    Init --> CreateHand[建立玩家手牌<br/>Hand1, Hand2]
+    CreateHand --> Check{牌組還有牌?}
+    Check -->|是| Round[回合開始]
+    Round --> Deal1[發牌給玩家1<br/>pop_card]
+    Deal1 --> Deal2[發牌給玩家2<br/>pop_card]
+    Deal2 --> Show[顯示兩張牌]
+    Show --> Compare{比較牌的大小}
+    Compare -->|玩家1牌大| Win1[玩家1獲勝此回合<br/>將牌給玩家2]
+    Compare -->|玩家2牌大| Win2[玩家2獲勝此回合<br/>將牌給玩家1]
+    Compare -->|平手| Draw[平手<br/>各自保留]
+    Win1 --> Add1[玩家2手牌+2張]
+    Win2 --> Add2[玩家1手牌+2張]
+    Draw --> Add3[各自手牌+1張]
+    Add1 --> Check
+    Add2 --> Check
+    Add3 --> Check
+    Check -->|否| End([遊戲結束])
+    End --> Count[計算玩家手牌數量]
+    Count --> Winner{比較牌數}
+    Winner -->|玩家1牌少| P1Win[玩家1獲勝!]
+    Winner -->|玩家2牌少| P2Win[玩家2獲勝!]
+    Winner -->|牌數相同| Tie[平手!]
+    P1Win --> Finish([結束])
+    P2Win --> Finish
+    Tie --> Finish
+
+    style Start fill:#90EE90
+    style End fill:#FFB6C1
+    style Finish fill:#FFB6C1
+    style Compare fill:#FFD700
+    style Winner fill:#FFD700
+            </div>
+            <div class="description">
+                <h3>流程說明：</h3>
+                <ul>
+                    <li><strong>初始化階段</strong>：建立牌組、洗牌、建立玩家手牌</li>
+                    <li><strong>遊戲循環</strong>：每回合發牌、比較、分配牌給輸家</li>
+                    <li><strong>結束判定</strong>：牌組發完後，比較手牌數量決定勝負</li>
+                    <li><strong>勝利條件</strong>：手牌數量較少的玩家獲勝（反向計分）</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 模組結構圖 -->
+        <div class="section">
+            <h2>🏗️ 模組結構圖（Module Structure）</h2>
+            <div class="mermaid">
+graph TB
+    subgraph "card.py 模組"
+        Card[Card 類別<br/>單張撲克牌]
+        Deck[Deck 類別<br/>完整牌組]
+        Hand[Hand 類別<br/>玩家手牌]
+    end
+    
+    subgraph "playcard.py 主程式"
+        Import[匯入模組<br/>from card import]
+        Game[simulate_game 函數<br/>遊戲主邏輯]
+        Main[主程式執行]
+    end
+    
+    subgraph "遊戲執行流程"
+        Create[建立物件]
+        Shuffle[洗牌]
+        Deal[發牌]
+        Compare[比較牌]
+        Distribute[分配牌]
+        Judge[判定勝負]
+    end
+    
+    Import --> Card
+    Import --> Deck
+    Import --> Hand
+    Game --> Create
+    Create --> Shuffle
+    Shuffle --> Deal
+    Deal --> Compare
+    Compare --> Distribute
+    Distribute --> Judge
+    Main --> Game
+    
+    Card -.->|建立| Create
+    Deck -.->|建立| Create
+    Hand -.->|建立| Create
+
+    style Card fill:#E8F4F8
+    style Deck fill:#E8F4F8
+    style Hand fill:#E8F4F8
+    style Game fill:#FFF4E6
+    style Main fill:#FFE6E6
+            </div>
+            <div class="description">
+                <h3>模組說明：</h3>
+                <ul>
+                    <li><strong>card.py</strong>：定義三個核心類別，可作為模組被其他程式匯入使用</li>
+                    <li><strong>playcard.py</strong>：遊戲主程式，匯入 card 模組並實作遊戲邏輯</li>
+                    <li><strong>模組化設計</strong>：類別定義與遊戲邏輯分離，提高程式碼重用性</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 物件互動圖 -->
+        <div class="section">
+            <h2>🔄 物件互動圖（Object Interaction）</h2>
+            <div class="mermaid">
+sequenceDiagram
+    participant Main as 主程式
+    participant Deck as Deck物件
+    participant Hand1 as Hand1物件
+    participant Hand2 as Hand2物件
+    participant Card1 as Card物件1
+    participant Card2 as Card物件2
+
+    Main->>Deck: 建立牌組()
+    Main->>Deck: shuffle() 洗牌
+    Main->>Hand1: 建立手牌(玩家1)
+    Main->>Hand2: 建立手牌(玩家2)
+    
+    loop 每回合
+        Main->>Deck: pop_card() 發牌
+        Deck-->>Card1: 回傳 Card物件
+        Main->>Deck: pop_card() 發牌
+        Deck-->>Card2: 回傳 Card物件
+        
+        Main->>Card1: 比較 Card1 > Card2?
+        Card1-->>Main: 比較結果
+        
+        alt Card1 > Card2
+            Main->>Hand2: add_card(Card1)
+            Main->>Hand2: add_card(Card2)
+        else Card2 > Card1
+            Main->>Hand1: add_card(Card2)
+            Main->>Hand1: add_card(Card1)
+        else 平手
+            Main->>Hand1: add_card(Card1)
+            Main->>Hand2: add_card(Card2)
+        end
+    end
+    
+    Main->>Hand1: cards_size() 計算牌數
+    Main->>Hand2: cards_size() 計算牌數
+    Main->>Main: 判定勝負
+            </div>
+            <div class="description">
+                <h3>互動說明：</h3>
+                <ul>
+                    <li><strong>物件建立</strong>：主程式建立 Deck 和 Hand 物件</li>
+                    <li><strong>發牌流程</strong>：從 Deck 取出 Card 物件</li>
+                    <li><strong>比較機制</strong>：使用 Card 的比較運算子</li>
+                    <li><strong>牌的管理</strong>：透過 Hand 的方法管理玩家手牌</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 資料流圖 -->
+        <div class="section">
+            <h2>📊 資料流圖（Data Flow）</h2>
+            <div class="mermaid">
+flowchart LR
+    subgraph "輸入"
+        P1Name[玩家1名字]
+        P2Name[玩家2名字]
+    end
+    
+    subgraph "處理"
+        DeckData[Deck.cards<br/>52張Card物件]
+        Hand1Data[Hand1.cards<br/>玩家1手牌]
+        Hand2Data[Hand2.cards<br/>玩家2手牌]
+    end
+    
+    subgraph "比較邏輯"
+        Card1Data[Card1<br/>suit + rank]
+        Card2Data[Card2<br/>suit + rank]
+        CompareLogic{比較<br/>suit > rank}
+    end
+    
+    subgraph "輸出"
+        RoundResult[回合結果]
+        FinalResult[最終勝負]
+    end
+    
+    P1Name --> Hand1Data
+    P2Name --> Hand2Data
+    DeckData --> Card1Data
+    DeckData --> Card2Data
+    Card1Data --> CompareLogic
+    Card2Data --> CompareLogic
+    CompareLogic --> RoundResult
+    RoundResult --> Hand1Data
+    RoundResult --> Hand2Data
+    Hand1Data --> FinalResult
+    Hand2Data --> FinalResult
+
+    style DeckData fill:#E8F4F8
+    style Hand1Data fill:#FFE6E6
+    style Hand2Data fill:#E6F3FF
+    style CompareLogic fill:#FFD700
+    style FinalResult fill:#90EE90
+            </div>
+            <div class="description">
+                <h3>資料流說明：</h3>
+                <ul>
+                    <li><strong>輸入資料</strong>：玩家名稱、牌組資料</li>
+                    <li><strong>處理過程</strong>：Card 物件在 Deck 和 Hand 之間流動</li>
+                    <li><strong>比較機制</strong>：根據 suit 和 rank 進行比較</li>
+                    <li><strong>輸出結果</strong>：每回合結果和最終勝負</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            },
+            sequence: {
+                diagramMarginX: 50,
+                diagramMarginY: 10,
+                actorMargin: 50,
+                width: 150,
+                height: 65,
+                boxMargin: 10,
+                boxTextMargin: 5,
+                noteMargin: 10,
+                messageMargin: 35
+            }
+        });
+    </script>
+</body>
+</html>
+
